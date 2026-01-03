@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandwidth Test Server</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation span {
+            position: absolute;
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            animation: move 25s linear infinite;
+            bottom: -150px;
+            border-radius: 50%;
+        }
+
+        .bg-animation span:nth-child(1) { left: 10%; width: 80px; height: 80px; animation-delay: 0s; }
+        .bg-animation span:nth-child(2) { left: 20%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .bg-animation span:nth-child(3) { left: 35%; width: 60px; height: 60px; animation-delay: 4s; }
+        .bg-animation span:nth-child(4) { left: 50%; width: 40px; height: 40px; animation-delay: 0s; animation-duration: 18s; }
+        .bg-animation span:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        .bg-animation span:nth-child(6) { left: 75%; width: 90px; height: 90px; animation-delay: 3s; }
+        .bg-animation span:nth-child(7) { left: 85%; width: 50px; height: 50px; animation-delay: 7s; }
+        .bg-animation span:nth-child(8) { left: 45%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 45s; }
+        .bg-animation span:nth-child(9) { left: 5%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 35s; }
+        .bg-animation span:nth-child(10) { left: 90%; width: 70px; height: 70px; animation-delay: 0s; animation-duration: 20s; }
+
+        @keyframes move {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-1500px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .logo svg {
+            width: 60px;
+            height: 60px;
+            fill: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 300;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h2 span {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(102, 126, 234, 0.6);
+        }
+
+        .download-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .file-info {
+            display: flex;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .file-info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .file-info-item strong {
+            color: #667eea;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .speed-test {
+            margin-top: 30px;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+        }
+
+        .speed-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .speed-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .speed-result {
+            margin-top: 15px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        #startTest {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #startTest:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(56, 239, 125, 0.3);
+        }
+
+        #startTest:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <h1>Bandwidth Test Server</h1>
+            <p class="subtitle">High-performance file downloads for speed testing</p>
+        </header>
+
+        <div class="card">
+            <h2><span>&#x2B07;</span> Download Test File</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 25px;">
+                Download the test file below to measure your connection speed. The file contains random data optimized for accurate bandwidth measurement.
+            </p>
+            <a href="testfile-100mb.bin" class="download-btn" download>
+                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                Download 100 MB Test File
+            </a>
+            <div class="file-info">
+                <div class="file-info-item">
+                    <strong>Size:</strong> 100 MB
+                </div>
+                <div class="file-info-item">
+                    <strong>Type:</strong> Binary
+                </div>
+                <div class="file-info-item">
+                    <strong>Checksum:</strong> Random Data
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span>&#x26A1;</span> Quick Speed Test</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">
+                Run an in-browser speed test to measure your download bandwidth from this server.
+            </p>
+            <button id="startTest">Start Speed Test</button>
+            <div class="speed-test" id="speedTestArea" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Downloading...</span>
+                    <span id="downloadedSize">0 MB</span>
+                </div>
+                <div class="speed-bar">
+                    <div class="speed-progress" id="speedProgress"></div>
+                </div>
+                <div class="speed-result" id="speedResult"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span>&#x1F4CA;</span> Server Stats</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">100</div>
+                    <div class="stat-label">MB Test File</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">99.9%</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">HTTP/2</div>
+                    <div class="stat-label">Protocol</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Bandwidth Test Server &bull; Powered by Apache &bull; Created by Carmine Bufano</p>
+        </footer>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('startTest');
+        const speedTestArea = document.getElementById('speedTestArea');
+        const speedProgress = document.getElementById('speedProgress');
+        const speedResult = document.getElementById('speedResult');
+        const downloadedSize = document.getElementById('downloadedSize');
+
+        startBtn.addEventListener('click', async () => {
+            startBtn.disabled = true;
+            speedTestArea.style.display = 'block';
+            speedResult.textContent = '';
+            speedProgress.style.width = '0%';
+
+            const startTime = performance.now();
+            const fileSize = 104857600; // 100 MB
+            let loaded = 0;
+
+            try {
+                const response = await fetch('testfile-100mb.bin?cache=' + Date.now());
+                const reader = response.body.getReader();
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    loaded += value.length;
+                    const progress = (loaded / fileSize) * 100;
+                    speedProgress.style.width = progress + '%';
+                    downloadedSize.textContent = (loaded / 1048576).toFixed(1) + ' MB';
+
+                    const elapsed = (performance.now() - startTime) / 1000;
+                    const speed = (loaded / 1048576) / elapsed;
+                    speedResult.textContent = speed.toFixed(2) + ' MB/s';
+                }
+
+                const totalTime = (performance.now() - startTime) / 1000;
+                const avgSpeed = (fileSize / 1048576) / totalTime;
+                speedResult.textContent = 'Average: ' + avgSpeed.toFixed(2) + ' MB/s (' + (avgSpeed * 8).toFixed(0) + ' Mbps)';
+
+            } catch (error) {
+                speedResult.textContent = 'Error: ' + error.message;
+            }
+
+            startBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>
